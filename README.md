@@ -14,8 +14,9 @@ Testers أوتوماتيك لتطبيقات الأندرويد بتاعي: كل 
 ## الإعداد اللي عندي
 
 - الريبو public، فدقايق Actions مجانية.
-- الموديل: Gemini (مجاني) — `model=gemini:gemini-3.8-flash` و`llm_base_url` فاضي، والمفتاح في secret اسمه `GEMINI_API_KEY`.
-  - `gemini-2.5-flash` اللي في الدوكس اتقفل للحسابات الجديدة (بيرجّع 404)، و`gemini-3.5-flash` كان بيرجّع 503 مع الـ CLI، فالمستخدم هنا `gemini-3.8-flash`.
+- الموديل: Gemini (مجاني) — `model=gemini:gemini-3.5-flash-lite` و`llm_base_url` فاضي، والمفتاح في secret اسمه `GEMINI_API_KEY`.
+  - `gemini-2.5-flash` اللي في الدوكس اتقفل للحسابات الجديدة (404)، و`gemini-3.5-flash` بيرجّع 503 مع الـ CLI، و`gemini-3.8-flash` سقفه في الـ free tier 20 طلب في اليوم بس (مش كفاية لـ persona واحدة)، فالمستخدم `gemini-3.5-flash-lite`.
+  - الـ free tier بيقف عند حدود الدقيقة كمان (250 ألف توكن input في الدقيقة)، فالـ run ممكن يخلص تقريره ويقف في آخر خطوة.
 - `ARTIFACT_PASSPHRASE` في الـ secrets، والمفتاح العام `results_public.pem` في الريبو. المفتاح الخاص **مش** في الريبو وهو اللي بيفك التقرير.
 - لو ريبو التطبيق private، محتاج secret اسمه `SOURCE_REPO_TOKEN` بتوكن يقدر يقرا الـ contents بتاعته (read-only كفاية).
 
@@ -28,7 +29,7 @@ gh workflow run agent-testers.yml \
   -f app_id=com.aomdwn.browser \
   -f android_personas=layla \
   -f ios_personas=none \
-  -f model=gemini:gemini-3.8-flash
+  -f model=gemini:gemini-3.5-flash-lite
 ```
 
 `app_dir` هو مكان المشروع جوه ريبو التطبيق، و`app_id` هو الـ package. لو المشروع مالوش Gradle wrapper، بيتحط أمر بناء في `android_build` ومسار الـ APK في `apk_path`.
