@@ -56,7 +56,13 @@ echo "== open the accessibility settings and switch التحكم on like a perso
 adb shell am start -a android.settings.ACCESSIBILITY_SETTINGS >/dev/null 2>&1
 sleep 4
 adb exec-out screencap -p > "$OUT/20_a11y_list.png"
-tap_text 'التحكم|Tahakom' 'app row' || true
+# the app sits under "Downloaded apps", below the fold
+for i in 1 2 3 4; do
+  if tap_text 'التحكم|Tahakom' "app row (scroll $i)"; then break; fi
+  adb shell input swipe 540 1800 540 700 300
+  sleep 2
+done
+adb exec-out screencap -p > "$OUT/20b_a11y_scrolled.png"
 sleep 3
 adb exec-out screencap -p > "$OUT/21_a11y_detail.png"
 # the switch on the detail page: a checkable node
