@@ -54,6 +54,12 @@ if [ -n "${BOX:-}" ]; then
   adb shell input keyevent 66
 fi
 
+echo "== accessibility diagnostics right after launch =="
+adb shell settings get secure enabled_accessibility_services > "$OUT/10_after_setting.txt" 2>&1 || true
+adb shell dumpsys accessibility > "$OUT/11_accessibility.txt" 2>/dev/null || true
+adb logcat -d -v time > "$OUT/12_full_logcat.txt" 2>/dev/null || true
+grep -iE "accessibilityservice|enabledAccessibility|crash|FATAL|died|disable" "$OUT/12_full_logcat.txt" | tail -30 > "$OUT/13_diag.txt" || true
+
 echo "== wait for the app to drive the phone =="
 sleep 30
 adb exec-out screencap -p > "$OUT/06_result.png"
