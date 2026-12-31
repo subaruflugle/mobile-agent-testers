@@ -135,10 +135,28 @@ echo "edit box centre: ${BOX:-not found}" | tee "$OUT/32_input_box.txt"
 if [ -n "${BOX:-}" ]; then
   adb shell input tap $BOX
   sleep 2
-  adb shell input text "open%s settings"
+  adb shell input text "open%ssettings"
   sleep 2
   adb exec-out screencap -p > "$OUT/33_typed.png"
   adb shell input keyevent 66
+  sleep 2
+  adb exec-out screencap -p > "$OUT/34_sent.png"
+  # if Enter only added a line, press the send button
+  ui_dump "$OUT/35_after_enter.xml"
+  SEND=$(python3 - "$OUT/35_after_enter.xml" <<'PY2'
+import re, sys
+try: xml=open(sys.argv[1],encoding='utf-8').read()
+except Exception: sys.exit(0)
+for m in re.finditer(r'<node[^>]*>', xml):
+    tag=m.group(0)
+    d=re.search(r'content-desc="([^"]*)"', tag)
+    if d and d.group(1).strip() in ('Run','تشغيل','Send','إرسال'):
+        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+        if b:
+            x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); break
+PY2
+)
+  if [ -n "${SEND:-}" ]; then echo "tap send at $SEND" >> "$OUT/actions.txt"; adb shell input tap $SEND; fi
 fi
 
 echo "== wait for the app to drive the phone =="
