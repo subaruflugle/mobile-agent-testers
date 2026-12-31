@@ -102,8 +102,9 @@ adb shell input keyevent 4 || true
 sleep 1
 
 echo "== launch the app =="
-adb shell am force-stop app.tahakom
-adb shell monkey -p app.tahakom -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+# NOTE: never force-stop here. Force-stopping a package makes Android disable its accessibility
+# service, which is exactly what made this check report a dead service on every earlier run.
+adb shell am start -W -n app.tahakom/app.tahakom.MainActivity >/dev/null 2>&1
 sleep 14
 adb exec-out screencap -p > "$OUT/30_app_after_launch.png"
 ui_dump "$OUT/31_app_ui.xml"
