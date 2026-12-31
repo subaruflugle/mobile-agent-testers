@@ -1,0 +1,37 @@
+name: Device check (no model)
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: APK to install (x86_64 build)
+        default: "https://github.com/subaruflugle/tahakom/releases/download/v1.0.13/Tahakom-1.0.13-x86_64.apk?v=2"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download APK
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/app.apk" "${{ inputs.apk_url }}"
+          ls -l "$RUNNER_TEMP/app.apk"
+          sha256sum "$RUNNER_TEMP/app.apk"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-snapshot -no-boot-anim
+          script: bash scripts/device_check.sh "$RUNNER_TEMP/app.apk" out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-check
+          path: out/
+          retention-days: 7
