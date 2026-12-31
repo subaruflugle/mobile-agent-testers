@@ -51,6 +51,8 @@ adb shell settings put global window_animation_scale 0 || true
 echo "== install =="
 adb install -r "$APK" || { echo "install failed"; exit 1; }
 adb shell dumpsys package app.tahakom 2>/dev/null | grep -m1 versionName > "$OUT/00_version.txt" || true
+# grant the microphone so the last setup step is satisfied without a dialog
+adb shell pm grant app.tahakom android.permission.RECORD_AUDIO 2>/dev/null || true
 
 echo "== enable the service directly (no force-stop afterwards) =="
 adb shell settings put secure enabled_accessibility_services app.tahakom/app.tahakom.AgentService
