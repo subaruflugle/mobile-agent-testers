@@ -9,6 +9,9 @@ mkdir -p "$OUT"
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 || true
 
+echo "== installed version =="
+adb shell dumpsys package app.tahakom 2>/dev/null | grep -m1 versionName > "$OUT/00_version.txt" || true
+
 echo "== install =="
 adb install -r "$APK" || { echo "install failed"; exit 1; }
 
@@ -57,6 +60,11 @@ adb exec-out screencap -p > "$OUT/06_result.png"
 adb shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" > "$OUT/07_focus.txt" || true
 adb shell dumpsys activity activities 2>/dev/null | grep -m2 "topResumedActivity\|mResumedActivity" >> "$OUT/07_focus.txt" || true
 cat "$OUT/07_focus.txt"
+
+echo "== app logcat =="
+PID=$(adb shell pidof app.tahakom 2>/dev/null | tr -d '\r')
+if [ -n "${PID:-}" ]; then adb logcat -d --pid="$PID" > "$OUT/09_logcat_pid.txt" 2>/dev/null || true; fi
+grep -i "controls:" "$OUT/09_logcat_pid.txt" 2>/dev/null | tail -5 || true
 
 echo "== the app's own log =="
 adb shell run-as app.tahakom cat files/phonedive.log 2>/dev/null | tail -120 > "$OUT/08_app_log.txt" || true
