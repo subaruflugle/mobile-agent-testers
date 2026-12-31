@@ -52,6 +52,13 @@ echo "== install =="
 adb install -r "$APK" || { echo "install failed"; exit 1; }
 adb shell dumpsys package app.tahakom 2>/dev/null | grep -m1 versionName > "$OUT/00_version.txt" || true
 
+echo "== enable the service directly (no force-stop afterwards) =="
+adb shell settings put secure enabled_accessibility_services app.tahakom/app.tahakom.AgentService
+adb shell settings put secure accessibility_enabled 1
+sleep 2
+adb shell settings get secure enabled_accessibility_services > "$OUT/19_enabled_direct.txt" 2>&1 || true
+cat "$OUT/19_enabled_direct.txt"
+
 echo "== open the accessibility settings and switch التحكم on like a person =="
 adb shell am start -a android.settings.ACCESSIBILITY_SETTINGS >/dev/null 2>&1
 sleep 4
