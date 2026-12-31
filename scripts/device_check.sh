@@ -135,7 +135,7 @@ echo "edit box centre: ${BOX:-not found}" | tee "$OUT/32_input_box.txt"
 if [ -n "${BOX:-}" ]; then
   adb shell input tap $BOX
   sleep 2
-  adb shell input text "open%ssettings"
+  adb shell input text "turn%son%sdark%smode"
   sleep 2
   adb exec-out screencap -p > "$OUT/33_typed.png"
   adb shell input keyevent 66
